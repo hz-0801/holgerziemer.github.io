@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mathe-Quiz – Mobile Web App</title>
+  <meta name="description" content="Mobile Mathe-Quiz-App zum Ausprobieren und Teilen." />
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#18202a;
+      --muted:#667085;
+      --line:#e5e7eb;
+      --primary:#111827;
+      --primary-2:#1f2937;
+      --success:#166534;
+      --success-bg:#ecfdf3;
+      --warn:#92400e;
+      --warn-bg:#fffbeb;
+      --accent:#16a34a;
+      --shadow:0 10px 30px rgba(17,24,39,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    body{min-height:100vh}
+    .app{max-width:560px;margin:0 auto;padding:16px 14px 28px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .hero,.panel,.result{padding:18px}
+    .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    h1,h2,p{margin:0}
+    h1{font-size:32px;line-height:1.05;margin-top:6px}
+    h2{font-size:24px;line-height:1.2}
+    .sub{margin-top:12px;color:var(--muted);line-height:1.55}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+    .stat{
+      background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center
+    }
+    .stat b{display:block;font-size:21px}
+    .stat span{font-size:13px;color:var(--muted)}
+    .mt{margin-top:14px}
+    .btn{
+      width:100%;border:none;border-radius:18px;padding:15px 16px;
+      font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;
+      align-items:center;justify-content:center;gap:8px;transition:transform .06s ease, opacity .2s ease, background .2s ease;
+    }
+    .btn:active{transform:scale(.99)}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-secondary{background:#fff;color:var(--primary);border:1px solid #d1d5db}
+    .btn-whatsapp{background:#25D366;color:#fff}
+    .btn[disabled]{opacity:.45;cursor:not-allowed}
+    .screen{display:none}
+    .screen.active{display:block}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .small{font-size:14px;color:var(--muted)}
+    .progress{
+      height:10px;background:#eef2f7;border-radius:999px;overflow:hidden;margin-top:12px
+    }
+    .bar{height:100%;width:0;background:var(--primary);transition:width .25s ease}
+    .chip{
+      display:inline-flex;align-items:center;border-radius:999px;padding:7px 11px;
+      background:#f3f4f6;color:#4b5563;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em
+    }
+    .question-text{margin-top:14px;font-size:22px;line-height:1.25}
+    .image-box{
+      margin-top:16px;background:#fbfdff;border:1px solid var(--line);border-radius:18px;padding:10px;overflow:hidden
+    }
+    .image-box svg{width:100%;height:auto;display:block}
+    .hint{margin-top:8px;font-size:13px;color:var(--muted)}
+    .options{display:grid;gap:12px;margin-top:16px}
+    .option{
+      width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;
+      padding:15px 14px;font-size:17px;cursor:pointer
+    }
+    .option.selected{border-color:#111827;background:#f8fafc}
+    .option.correct{border-color:#16a34a;background:#ecfdf3}
+    .option.wrong{border-color:#dc2626;background:#fef2f2}
+    .input{
+      width:100%;margin-top:16px;padding:15px 14px;border-radius:18px;border:1px solid #d1d5db;
+      font-size:17px;outline:none
+    }
+    .input:focus{border-color:#6b7280}
+    .feedback{
+      margin-top:16px;border-radius:18px;padding:14px 14px;font-size:15px;line-height:1.5
+    }
+    .feedback.ok{background:var(--success-bg);color:var(--success)}
+    .feedback.no{background:var(--warn-bg);color:var(--warn)}
+    .result-score{font-size:42px;font-weight:800;margin-top:8px}
+    .result-text{margin-top:12px;color:var(--muted);line-height:1.55}
+    .footer-note{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+    .name-field{margin-top:14px}
+    .label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#334155}
+    @media (max-width:420px){
+      h1{font-size:28px}
+      .question-text{font-size:20px}
+      .stats{grid-template-columns:repeat(3,1fr)}
+      .stat b{font-size:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="start" class="screen active">
+      <div class="card hero">
+        <div class="eyebrow">Mobile Web App</div>
+        <h1>Mathe-Quiz</h1>
+        <p class="sub">
+          Eine einfache mobile HTML-Datei zum Testen. Sie läuft direkt im Browser und kann später leicht gehostet und per WhatsApp geteilt werden.
+        </p>
+
+        <div class="name-field">
+          <label class="label" for="nickname">Name auf der Ergebnis-Karte</label>
+          <input id="nickname" class="input" placeholder="z. B. Mia" />
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>9</b><span>Fragen</span></div>
+          <div class="stat"><b>10</b><span>Punkte</span></div>
+          <div class="stat"><b>📱</b><span>Mobil</span></div>
+        </div>
+
+        <button id="startBtn" class="btn btn-primary mt">Quiz starten</button>
+      </div>
+      <div class="footer-note">Testversion als einzelne HTML-Datei</div>
+    </section>
+
+    <section id="play" class="screen">
+      <div class="card panel">
+        <div class="row">
+          <div class="small" id="progressLabel">Frage 1 / 9</div>
+          <div class="small" id="scoreLabel">0 / 10 Punkte</div>
+        </div>
+        <div class="progress"><div id="bar" class="bar"></div></div>
+
+        <div class="mt row">
+          <span id="taskChip" class="chip">Aufgabe a</span>
+          <span id="pointsChip" class="small">1 Punkt</span>
+        </div>
+
+        <h2 id="questionText" class="question-text"></h2>
+
+        <div id="imageWrap" class="image-box" style="display:none"></div>
+
+        <div id="optionsWrap" class="options"></div>
+        <input id="textInput" class="input" style="display:none" />
+
+        <button id="checkBtn" class="btn btn-primary mt" disabled>Prüfen</button>
+        <div id="feedback" class="feedback" style="display:none"></div>
+        <button id="nextBtn" class="btn btn-secondary mt" style="display:none">Nächste Frage</button>
+      </div>
+    </section>
+
+    <section id="result" class="screen">
+      <div class="card result">
+        <div class="eyebrow">Fertig</div>
+        <div id="resultScore" class="result-score">0 / 10</div>
+        <p id="resultText" class="result-text"></p>
+      </div>
+      <a id="shareBtn" class="btn btn-whatsapp mt" target="_blank" rel="noreferrer">Über WhatsApp teilen</a>
+      <button id="restartBtn" class="btn btn-secondary mt">Nochmal spielen</button>
+      <div class="footer-note">Zum echten Teilen braucht die App später noch eine öffentliche URL.</div>
+    </section>
+  </div>
+
+  <script>
+    const svgB = `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-label="Abbildung zu b">
+        <rect x="20" y="20" width="180" height="180" rx="8" fill="white" stroke="#94a3b8" stroke-width="2"/>
+        <g stroke="#cbd5e1" stroke-width="2">
+          <line x1="65" y1="20" x2="65" y2="200"/><line x1="110" y1="20" x2="110" y2="200"/><line x1="155" y1="20" x2="155" y2="200"/>
+          <line x1="20" y1="65" x2="200" y2="65"/><line x1="20" y1="110" x2="200" y2="110"/><line x1="20" y1="155" x2="200" y2="155"/>
+        </g>
+        <rect x="65" y="65" width="90" height="90" fill="#9ca3af"/>
+        <text x="220" y="52" font-size="16" fill="#475569">Beispielgrafik</text>
+        <text x="220" y="76" font-size="14" fill="#64748b">grau markierte Fläche</text>
+      </svg>
+    `;
+    const svgF = `
+      <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-label="Abbildung zu f">
+        <rect x="0" y="0" width="320" height="220" fill="white"/>
+        <polygon points="50,180 50,60 230,180" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+        <path d="M50 165 L65 165 L65 180" fill="none" stroke="#334155" stroke-width="3"/>
+        <text x="34" y="120" font-size="18" fill="#111827">y</text>
+        <text x="138" y="198" font-size="18" fill="#111827">x</text>
+        <text x="148" y="108" font-size="18" fill="#111827">z</text>
+      </svg>
+    `;
+    const svgI = `
+      <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-label="Koordinatensystem">
+        <rect width="320" height="240" fill="white"/>
+        <g stroke="#cbd5e1" stroke-width="1">
+          <line x1="20" y1="120" x2="300" y2="120"/><line x1="160" y1="20" x2="160" y2="220"/>
+          <line x1="20" y1="70" x2="300" y2="70"/><line x1="20" y1="170" x2="300" y2="170"/>
+          <line x1="110" y1="20" x2="110" y2="220"/><line x1="210" y1="20" x2="210" y2="220"/>
+        </g>
+        <g stroke="#111827" stroke-width="2.5">
+          <line x1="20" y1="120" x2="300" y2="120"/><line x1="160" y1="220" x2="160" y2="20"/>
+        </g>
+        <g fill="#111827" font-size="14">
+          <text x="294" y="114">x</text><text x="168" y="28">y</text><text x="166" y="136">0</text>
+          <text x="166" y="176">-1</text>
+        </g>
+        <line x1="60" y1="170" x2="270" y2="65" stroke="#2563eb" stroke-width="3"/>
+      </svg>
+    `;
+
+    const questions = [
+      { id:'a', points:1, type:'mc', prompt:'Wie viele Minuten sind 3,25 Stunden?', options:['185 min','195 min','205 min','215 min'], correct:'195 min', explanation:'3,25 Stunden sind 195 Minuten.' },
+      { id:'b', points:1, type:'text', prompt:'Von einer Figur wurde ein Teil grau eingefärbt. Gib den Anteil der grau markierten Fläche an.', image:svgB, accepted:['1/4','0,25','0.25','25%'], placeholder:'z. B. 1/4', explanation:'Für die Testversion sind mehrere Schreibweisen erlaubt.' },
+      { id:'c', points:1, type:'mc', prompt:'Ein gleichseitiges Dreieck hat die Seitenlänge a. Welche Formel beschreibt den Umfang u?', options:['u = a · a · a','u = a³','u = 3 · a','u = a / 3'], correct:'u = 3 · a', explanation:'Ein gleichseitiges Dreieck hat drei gleich lange Seiten.' },
+      { id:'d', points:1, type:'text', prompt:'Löse die Gleichung 2 · (x − 6,5) = 0.', accepted:['6,5','6.5'], placeholder:'x = ?', explanation:'2 · (x − 6,5) = 0 führt zu x = 6,5.' },
+      { id:'e', points:1, type:'text', prompt:'Der Eintrittspreis beträgt 3,50 €. Er wird um 20 % erhöht. Wie hoch ist der neue Preis?', accepted:['4,20','4.20','4,2','4.2'], placeholder:'z. B. 4,20', explanation:'3,50 € × 1,20 = 4,20 €.' },
+      { id:'f', points:1, type:'mc', prompt:'Mit welcher Gleichung kann die Länge z des Dreiecks berechnet werden?', image:svgF, options:['z = x² − y²','z = √(x² + y²)','z = x + y','z = √(x² − y²)'], correct:'z = √(x² + y²)', explanation:'Hier passt der Satz des Pythagoras.' },
+      { id:'g', points:1, type:'text', prompt:'Für welchen Wert von x gilt 4^x = 256?', accepted:['4'], placeholder:'x = ?', explanation:'4⁴ = 256.' },
+      { id:'h', points:2, type:'text', prompt:'Bestimme den Median der Datenreihe: 20°C, 17°C, 21°C, 18°C, 21°C, 11°C.', accepted:['19','19°c','19 c'], placeholder:'Antwort', explanation:'Sortiert: 11, 17, 18, 20, 21, 21. Median = (18 + 20) / 2 = 19.' },
+      { id:'i', points:1, type:'text', prompt:'Die Gerade y = 0,5x − 1 schneidet die y-Achse an welcher Stelle?', image:svgI, accepted:['(0|-1)','(0, -1)','(0,-1)','0|-1','-1'], placeholder:'z. B. (0|-1)', explanation:'Bei x = 0 ist y = -1.' }
+    ];
+
+    const state = {
+      index: 0,
+      score: 0,
+      selected: null,
+      checked: false,
+      answers: {},
+      counted: {}
+    };
+
+    const start = document.getElementById('start');
+    const play = document.getElementById('play');
+    const result = document.getElementById('result');
+
+    const nicknameInput = document.getElementById('nickname');
+    const progressLabel = document.getElementById('progressLabel');
+    const scoreLabel = document.getElementById('scoreLabel');
+    const bar = document.getElementById('bar');
+    const taskChip = document.getElementById('taskChip');
+    const pointsChip = document.getElementById('pointsChip');
+    const questionText = document.getElementById('questionText');
+    const imageWrap = document.getElementById('imageWrap');
+    const optionsWrap = document.getElementById('optionsWrap');
+    const textInput = document.getElementById('textInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const feedback = document.getElementById('feedback');
+    const nextBtn = document.getElementById('nextBtn');
+    const resultScore = document.getElementById('resultScore');
+    const resultText = document.getElementById('resultText');
+    const shareBtn = document.getElementById('shareBtn');
+
+    const maxScore = questions.reduce((sum, q) => sum + q.points, 0);
+
+    function normalize(v){
+      return String(v || '')
+        .toLowerCase()
+        .trim()
+        .replace(/€/g,'')
+        .replace(/\s+/g,'')
+        .replace(/,/g,'.');
+    }
+
+    function isCorrect(q, value){
+      if(q.type === 'mc') return value === q.correct;
+      return (q.accepted || []).map(normalize).includes(normalize(value));
+    }
+
+    function showScreen(name){
+      for(const el of [start, play, result]) el.classList.remove('active');
+      if(name === 'start') start.classList.add('active');
+      if(name === 'play') play.classList.add('active');
+      if(name === 'result') result.classList.add('active');
+    }
+
+    function renderQuestion(){
+      const q = questions[state.index];
+      progressLabel.textContent = `Frage ${state.index + 1} / ${questions.length}`;
+      scoreLabel.textContent = `${state.score} / ${maxScore} Punkte`;
+      bar.style.width = `${((state.index + 1) / questions.length) * 100}%`;
+      taskChip.textContent = `Aufgabe ${q.id}`;
+      pointsChip.textContent = `${q.points} Punkt${q.points > 1 ? 'e' : ''}`;
+      questionText.textContent = q.prompt;
+      feedback.style.display = 'none';
+      nextBtn.style.display = 'none';
+      state.checked = false;
+      state.selected = null;
+      checkBtn.disabled = true;
+      checkBtn.textContent = 'Prüfen';
+
+      if(q.image){
+        imageWrap.innerHTML = q.image + `<div class="hint">Illustration für die Testversion</div>`;
+        imageWrap.style.display = 'block';
+      } else {
+        imageWrap.style.display = 'none';
+        imageWrap.innerHTML = '';
+      }
+
+      optionsWrap.innerHTML = '';
+      textInput.value = state.answers[q.id] || '';
+
+      if(q.type === 'mc'){
+        textInput.style.display = 'none';
+        optionsWrap.style.display = 'grid';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'option';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => {
+            if(state.checked) return;
+            state.selected = opt;
+            [...optionsWrap.children].forEach(el => el.classList.remove('selected'));
+            btn.classList.add('selected');
+            checkBtn.disabled = false;
+          });
+          optionsWrap.appendChild(btn);
+        });
+      } else {
+        optionsWrap.style.display = 'none';
+        textInput.style.display = 'block';
+        textInput.placeholder = q.placeholder || 'Antwort';
+        checkBtn.disabled = !textInput.value.trim();
+      }
+    }
+
+    textInput.addEventListener('input', () => {
+      const q = questions[state.index];
+      state.answers[q.id] = textInput.value;
+      checkBtn.disabled = !textInput.value.trim();
+    });
+
+    checkBtn.addEventListener('click', () => {
+      const q = questions[state.index];
+      const value = q.type === 'mc' ? state.selected : textInput.value;
+      if(!value) return;
+
+      const ok = isCorrect(q, value);
+      state.checked = true;
+
+      if(ok && !state.counted[q.id]){
+        state.score += q.points;
+        state.counted[q.id] = true;
+      }
+
+      if(q.type === 'mc'){
+        [...optionsWrap.children].forEach(btn => {
+          if(btn.textContent === q.correct) btn.classList.add('correct');
+          if(btn.textContent === state.selected && state.selected !== q.correct) btn.classList.add('wrong');
+        });
+      }
+
+      feedback.style.display = 'block';
+      feedback.className = 'feedback ' + (ok ? 'ok' : 'no');
+      feedback.innerHTML = `<strong>${ok ? 'Richtig' : 'Noch nicht richtig'}</strong><br>${q.explanation || ''}`;
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = state.index < questions.length - 1 ? 'Nächste Frage' : 'Ergebnis ansehen';
+      scoreLabel.textContent = `${state.score} / ${maxScore} Punkte`;
+      checkBtn.disabled = true;
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if(state.index < questions.length - 1){
+        state.index += 1;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    });
+
+    function renderResult(){
+      showScreen('result');
+      const name = nicknameInput.value.trim();
+      resultScore.textContent = `${state.score} / ${maxScore}`;
+      let msg = 'Guter Start.';
+      if(state.score >= 8) msg = 'Stark gespielt.';
+      else if(state.score >= 5) msg = 'Gute Runde.';
+      resultText.textContent = `${msg} ${name ? name + ',' : ''} du kannst die App jetzt lokal testen. Für echtes Teilen per WhatsApp braucht sie später eine öffentliche URL.`;
+
+      const shareText = `${name || 'Ich'} habe ${state.score} von ${maxScore} Punkten im Mathe-Quiz geschafft. Schaffst du mehr?`;
+      shareBtn.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    }
+
+    function startGame(){
+      state.index = 0;
+      state.score = 0;
+      state.selected = null;
+      state.checked = false;
+      state.answers = {};
+      state.counted = {};
+      showScreen('play');
+      renderQuestion();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+  </script>
+</body>
+</html>
